@@ -60,30 +60,34 @@ class _AdminDashboardState extends State<AdminDashboard> {
   Widget _stat(String value, String label, IconData icon) => Expanded(
     child: Card(
       child: Padding(
-        padding: const EdgeInsets.all(14),
+        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 14),
         child: Row(
           children: [
             CircleAvatar(
               backgroundColor: const Color(0xFFD1FAE5),
               child: Icon(icon, color: kGreen),
             ),
-            const SizedBox(width: 10),
-            Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  value,
-                  style: const TextStyle(
-                    fontSize: 22,
-                    fontWeight: FontWeight.w800,
-                    color: kGreen,
+            const SizedBox(width: 8),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    value,
+                    style: const TextStyle(
+                      fontSize: 22,
+                      fontWeight: FontWeight.w800,
+                      color: kGreen,
+                    ),
                   ),
-                ),
-                Text(
-                  label,
-                  style: const TextStyle(fontSize: 12, color: Colors.black54),
-                ),
-              ],
+                  Text(
+                    label,
+                    style: const TextStyle(fontSize: 11, color: Colors.black54),
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                  ),
+                ],
+              ),
             ),
           ],
         ),
@@ -134,7 +138,8 @@ class _AdminDashboardState extends State<AdminDashboard> {
                 children: [
                   _stat('$_products', 'Produk', Icons.eco),
                   const SizedBox(width: 10),
-                  _stat('$_pending', 'Pesanan Pending', Icons.hourglass_top),
+                  // Diubah dari 'Pesanan Pending' menjadi 'Pesanan' agar tidak overflow
+                  _stat('$_pending', 'Pesanan', Icons.hourglass_top),
                 ],
               ),
             const SizedBox(height: 12),

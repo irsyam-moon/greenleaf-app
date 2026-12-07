@@ -1,6 +1,7 @@
 import 'dart:convert';
 import 'dart:io';
 import 'package:http/http.dart' as http;
+import 'package:http_parser/http_parser.dart';
 import '../config.dart';
 import 'session.dart';
 
@@ -41,6 +42,8 @@ class Api {
       );
     } on SocketException {
       throw ApiException('Tidak ada koneksi internet', 0);
+    } on http.ClientException {
+      throw ApiException('Tidak dapat terhubung ke server', 0);
     }
   }
 
@@ -52,6 +55,8 @@ class Api {
       return _handle(await http.Response.fromStream(await req.send()));
     } on SocketException {
       throw ApiException('Tidak ada koneksi internet', 0);
+    } on http.ClientException {
+      throw ApiException('Tidak dapat terhubung ke server', 0);
     }
   }
 
@@ -69,11 +74,25 @@ class Api {
       final req = http.MultipartRequest(method, Uri.parse('$baseUrl$path'))
         ..headers.addAll(await _headers(json: false))
         ..fields.addAll(fields);
-      if (file != null)
-        req.files.add(await http.MultipartFile.fromPath(fileField, file.path));
+
+      if (file != null) {
+        // paksa nama file dan MIME supaya lolos validasi backend
+        final isPng = file.path.toLowerCase().endsWith('.png');
+        req.files.add(
+          await http.MultipartFile.fromPath(
+            fileField,
+            file.path,
+            filename: isPng ? 'upload.png' : 'upload.jpg',
+            contentType: MediaType('image', isPng ? 'png' : 'jpeg'),
+          ),
+        );
+      }
+
       return _handle(await http.Response.fromStream(await req.send()));
     } on SocketException {
       throw ApiException('Tidak ada koneksi internet', 0);
+    } on http.ClientException {
+      throw ApiException('Tidak dapat terhubung ke server', 0);
     }
   }
 }
